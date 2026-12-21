@@ -1,0 +1,44 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: credit-card-service
+  datasource:
+    url: jdbc:h2:mem:creditcarddb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    # Open Session In View is on by default in Spring Boot, which silently keeps a DB connection
+    # open for the whole request so lazy fields can be touched from views/serialization. That
+    # hides N+1 problems until production load. We turn it off and instead do all lazy-loading
+    # access inside @Transactional service methods, before the DTO is returned to the controller.
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    # Learning-project secret — in a real deployment this comes from an env var / secrets manager,
+    # never a checked-in file. Must be >= 256 bits for HS256.
+    secret: ${JWT_SECRET:this-is-a-dev-only-jwt-signing-secret-do-not-use-in-prod-1234567890}
+    expiration-ms: 3600000 # 1 hour
